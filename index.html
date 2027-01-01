@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <title>SBM-HSE Monitoring Shipyard</title>
+    <!-- Favicon Logo SBM -->
+    <link rel="icon" type="image/png" href="1000110535.png">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- SheetJS (xlsx) untuk Export Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- jsPDF & jsPDF-AutoTable untuk Export PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .sig-canvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Layar Login -->
+    <div id="loginScreen" class="fixed inset-0 z-50 bg-slate-900 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-7 space-y-6">
+            <div class="text-center space-y-3">
+                <!-- Logo SBM di Form Login -->
+                <div class="w-48 h-32 bg-white rounded-2xl border border-slate-200 flex items-center justify-center mx-auto shadow-md p-2 overflow-hidden">
+                    <img src="1000110535.png" alt="Logo SBM" class="w-full h-full object-contain"
+                         onerror="this.onerror=null; this.src='https://placehold.co/320x220/ffffff/003d82?text=SBM';">
+                </div>
+                <h2 class="text-xl font-bold text-slate-800">SBM-HSE Monitoring Shipyard</h2>
+                <p class="text-xs text-slate-500">Silakan login untuk mengakses aplikasi</p>
+            </div>
+            <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label for="loginUser" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Username</label>
+                    <div class="relative">
+                        <i class="ph ph-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="loginUser" required placeholder="Masukkan username"
+                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label for="loginPass" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Password</label>
+                    <div class="relative">
+                        <i class="ph ph-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="password" id="loginPass" required placeholder="Masukkan password"
+                            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                </div>
+                <p id="loginError" class="hidden text-xs font-medium text-rose-600 text-center bg-rose-50 py-2 rounded-xl border border-rose-200">Username atau password salah!</p>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md transition flex items-center justify-center gap-2">
+                    <i class="ph ph-sign-in text-lg"></i> Masuk Aplikasi
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <!-- Logo SBM di Header Aplikasi -->
+                <div class="bg-white rounded-xl p-1 w-16 h-11 flex items-center justify-center shadow-sm border border-slate-200 shrink-0 overflow-hidden">
+                    <img src="1000110535.png" alt="Logo SBM" class="w-full h-full object-contain"
+                         onerror="this.onerror=null; this.src='https://placehold.co/160x110/ffffff/003d82?text=SBM';">
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight">SBM-HSE Monitoring Shipyard</h1>
+                    <p class="text-xs text-slate-300">Pencatatan K3 Lokal • Multi-Foto • 3 Logo & TTD Digital</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-medium">
+                <button id="installPwaBtn" onclick="installPWA()" class="hidden items-center gap-1.5 bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-full shadow-sm transition font-semibold">
+                    <i class="ph ph-download-simple text-sm"></i>
+                    <span>Install App</span>
+                </button>
+                <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>Tersimpan Lokal (Offline)</span>
+                </div>
+                <button type="button" onclick="handleLogout()" class="flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-full shadow-sm transition font-semibold">
+                    <i class="ph ph-sign-out text-sm"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notifikasi Toast -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- 1. Kop Laporan & 3 Logo Perusahaan -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+                    <i class="ph ph-buildings text-emerald-600 text-lg"></i>
+                    Kop Laporan & 3 Logo Perusahaan
+                </h2>
+                <button type="button" onclick="clearAllLogos()" class="text-xs text-rose-600 hover:text-rose-700 font-medium flex items-center gap-1">
+                    <i class="ph ph-trash"></i> Hapus Semua Logo
+                </button>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-5 items-start lg:items-center">
+                <!-- 3 Slot Upload Logo -->
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <!-- Logo 1 -->
+                    <div class="relative group">
+                        <label for="logoInput0" class="w-20 h-20 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:border-emerald-500 hover:bg-emerald-50/40 flex flex-col items-center justify-center cursor-pointer overflow-hidden transition">
+                            <img id="logoPreview0" src="" alt="Logo 1" class="hidden w-full h-full object-contain p-1">
+                            <div id="logoPlaceholder0" class="text-center text-slate-400">
+                                <i class="ph ph-image text-xl"></i>
+                                <p class="text-[10px] font-medium">Logo 1</p>
+                            </div>
+                        </label>
+                        <input type="file" id="logoInput0" accept="image/*" class="hidden" onchange="handleLogoUpload(0, event)">
+                        <button type="button" id="logoRemove0" onclick="removeLogo(0)" class="hidden absolute -top-1.5 -right-1.5 bg-rose-600 text-white rounded-full w-5 h-5 items-center justify-center shadow hover:bg-rose-700 text-xs">×</button>
+                    </div>
+                    <!-- Logo 2 -->
+                    <div class="relative group">
+                        <label for="logoInput1" class="w-20 h-20 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:border-emerald-500 hover:bg-emerald-50/40 flex flex-col items-center justify-center cursor-pointer overflow-hidden transition">
+                            <img id="logoPreview1" src="" alt="Logo 2" class="hidden w-full h-full object-contain p-1">
+                            <div id="logoPlaceholder1" class="text-center text-slate-400">
+                                <i class="ph ph-image text-xl"></i>
+                                <p class="text-[10px] font-medium">Logo 2</p>
+                            </div>
+                        </label>
+                        <input type="file" id="logoInput1" accept="image/*" class="hidden" onchange="handleLogoUpload(1, event)">
+                        <button type="button" id="logoRemove1" onclick="removeLogo(1)" class="hidden absolute -top-1.5 -right-1.5 bg-rose-600 text-white rounded-full w-5 h-5 items-center justify-center shadow hover:bg-rose-700 text-xs">×</button>
+                    </div>
+                    <!-- Logo 3 -->
+                    <div class="relative group">
+                        <label for="logoInput2" class="w-20 h-20 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:border-emerald-500 hover:bg-emerald-50/40 flex flex-col items-center justify-center cursor-pointer overflow-hidden transition">
+                            <img id="logoPreview2" src="" alt="Logo 3" class="hidden w-full h-full object-contain p-1">
+                            <div id="logoPlaceholder2" class="text-center text-slate-400">
+                                <i class="ph ph-image text-xl"></i>
+                                <p class="text-[10px] font-medium">Logo 3</p>
+                            </div>
+                        </label>
+                        <input type="file" id="logoInput2" accept="image/*" class="hidden" onchange="handleLogoUpload(2, event)">
+                        <button type="button" id="logoRemove2" onclick="removeLogo(2)" class="hidden absolute -top-1.5 -right-1.5 bg-rose-600 text-white rounded-full w-5 h-5 items-center justify-center shadow hover:bg-rose-700 text-xs">×</button>
+                    </div>
+                </div>
+
+                <!-- Teks Kop -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+                    <div>
+                        <label for="companyName" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Nama Perusahaan / Proyek</label>
+                        <input type="text" id="companyName" placeholder="Contoh: PT. Konstruksi Aman Sentosa"
+                            class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div>
+                        <label for="companySubtitle" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Alamat / Lokasi Proyek (Opsional)</label>
+                        <input type="text" id="companySubtitle" placeholder="Contoh: Proyek Pembangunan Gedung A - Bandung"
+                            class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Ringkasan Statistik (7 Kartu) -->
+        <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200">
+                <p class="text-[11px] font-semibold text-slate-500 uppercase">Total</p>
+                <p id="statTotal" class="text-2xl font-bold text-slate-800 mt-0.5">0</p>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-teal-200">
+                <p class="text-[11px] font-semibold text-teal-600 uppercase">Pencegahan</p>
+                <p id="statPencegahan" class="text-2xl font-bold text-teal-600 mt-0.5">0</p>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-emerald-200">
+                <p class="text-[11px] font-semibold text-emerald-600 uppercase">Aman</p>
+                <p id="statAman" class="text-2xl font-bold text-emerald-600 mt-0.5">0</p>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-amber-200">
+                <p class="text-[11px] font-semibold text-amber-600 uppercase">Unsafe Act</p>
+                <p id="statUnsafeAct" class="text-2xl font-bold text-amber-600 mt-0.5">0</p>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-orange-200">
+                <p class="text-[11px] font-semibold text-orange-600 uppercase">Unsafe Cond.</p>
+                <p id="statUnsafeCondition" class="text-2xl font-bold text-orange-600 mt-0.5">0</p>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-blue-200">
+                <p class="text-[11px] font-semibold text-blue-600 uppercase">Near Miss</p>
+                <p id="statNearMiss" class="text-2xl font-bold text-blue-600 mt-0.5">0</p>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-rose-200">
+                <p class="text-[11px] font-semibold text-rose-600 uppercase">Accident</p>
+                <p id="statAccident" class="text-2xl font-bold text-rose-600 mt-0.5">0</p>
+            </div>
+        </section>
+
+        <!-- 3. Form Input Monitoring HSE -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2.5">
+                    <!-- Logo SBM di Form Input -->
+                    <span class="bg-white rounded-lg border border-slate-200 px-1 py-0.5 w-11 h-8 inline-flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
+                        <img src="1000110535.png" alt="Logo SBM" class="w-full h-full object-contain"
+                             onerror="this.onerror=null; this.src='https://placehold.co/110x80/ffffff/003d82?text=SBM';">
+                    </span>
+                    <span id="formTitle">Input Monitoring HSE</span>
+                </h2>
+                <span class="text-xs text-slate-400">Urutan otomatis: tanggal terbaru & input terakhir di atas</span>
+            </div>
+
+            <form id="hseForm" class="space-y-4">
+                <input type="hidden" id="editId" value="">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                        <label for="tanggal" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Tanggal <span class="text-red-500">*</span></label>
+                        <input type="date" id="tanggal" required
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label for="kegiatan" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Nama Kegiatan <span class="text-red-500">*</span></label>
+                        <input type="text" id="kegiatan" required placeholder="Contoh: Pengelasan Area Gudang"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label for="kondisi" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Kondisi/Kategori Temuan <span class="text-red-500">*</span></label>
+                        <select id="kondisi" required
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <option value="Pencegahan">Pencegahan</option>
+                            <option value="Aman">Aman</option>
+                            <option value="Unsafe Act">Unsafe Act</option>
+                            <option value="Unsafe Condition">Unsafe Condition</option>
+                            <option value="Near Miss">Near Miss</option>
+                            <option value="Accident">Accident</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="status" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Status <span class="text-red-500">*</span></label>
+                        <select id="status" required
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <option value="Open/Active">Open/Active</option>
+                            <option value="Dihentikan">Dihentikan</option>
+                            <option value="Extended">Extended</option>
+                            <option value="Close">Close</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="space-y-4">
+                        <div>
+                            <label for="keterangan" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Keterangan/Deskripsi Kondisi/Potensi Bahaya</label>
+                            <textarea id="keterangan" rows="2" placeholder="Uraian keterangan temuan, lokasi, alat, atau potensi bahaya..."
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none resize-none"></textarea>
+                        </div>
+
+                        <!-- Area Kolom Kustom Dinamis -->
+                        <div id="customFormFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+                        <div>
+                            <label for="tindakan" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Tindakan/Perbaikan <span class="text-red-500">*</span></label>
+                            <textarea id="tindakan" rows="2" required placeholder="Tindakan perbaikan atau pencegahan yang dilakukan..."
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none resize-none"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Multi-Upload Foto -->
+                    <div class="flex flex-col">
+                        <label for="fotoInput" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Foto Bukti (Bisa Upload Banyak)</label>
+                        <label for="fotoInput" class="flex-1 min-h-[120px] flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-xl p-4 cursor-pointer bg-slate-50 hover:border-emerald-500 hover:bg-emerald-50/40 transition text-center">
+                            <i class="ph ph-camera text-3xl text-slate-400 mb-1"></i>
+                            <span class="text-xs font-semibold text-slate-600">Klik untuk pilih / ambil beberapa foto sekaligus</span>
+                            <span class="text-[11px] text-slate-400 mt-0.5">Otomatis dikompres agar hemat memori perangkat</span>
+                            <input type="file" id="fotoInput" accept="image/*" multiple class="hidden">
+                        </label>
+                        <div id="fotoPreviewList" class="flex flex-wrap gap-2 mt-3"></div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-slate-100">
+                    <button type="button" id="cancelEditBtn" onclick="resetForm()" class="hidden px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                        Batal Edit
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition flex items-center gap-2">
+                        <i class="ph ph-floppy-disk text-base"></i>
+                        <span id="submitBtnText">Simpan Data</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- 4. Tabel Data, Filter Tanggal & Tombol Aksi -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-200 space-y-4">
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800">Daftar Laporan Monitoring HSE</h2>
+                        <p class="text-xs text-slate-500">Menampilkan <span id="shownRecords" class="font-semibold text-slate-700">0</span> dari <span id="totalRecords" class="font-semibold text-slate-700">0</span> data</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                        <button type="button" onclick="openColumnModal()" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition flex items-center gap-1.5">
+                            <i class="ph ph-columns text-sm"></i> + Kolom
+                        </button>
+                        <button type="button" onclick="backupData()" class="px-3 py-2 rounded-xl text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition flex items-center gap-1.5">
+                            <i class="ph ph-download-simple text-sm"></i> Backup
+                        </button>
+                        <label class="px-3 py-2 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="ph ph-upload-simple text-sm"></i> Restore
+                            <input type="file" id="restoreInput" accept=".json" class="hidden" onchange="restoreData(event)">
+                        </label>
+                        <button type="button" onclick="exportToExcel()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition flex items-center gap-1.5 shadow-sm">
+                            <i class="ph ph-file-xls text-sm"></i> Excel
+                        </button>
+                        <button type="button" onclick="exportToPDF()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 transition flex items-center gap-1.5 shadow-sm">
+                            <i class="ph ph-file-pdf text-sm"></i> PDF
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Baris Filter Tanggal, Kondisi & Pencarian -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-2 border-t border-slate-100">
+                    <div class="relative">
+                        <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="searchInput" oninput="renderTable()" placeholder="Cari kegiatan, ket, status..."
+                            class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <select id="filterKondisi" onchange="renderTable()"
+                        class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
+                        <option value="ALL">Semua Kondisi</option>
+                        <option value="Pencegahan">Pencegahan</option>
+                        <option value="Aman">Aman</option>
+                        <option value="Unsafe Act">Unsafe Act</option>
+                        <option value="Unsafe Condition">Unsafe Condition</option>
+                        <option value="Near Miss">Near Miss</option>
+                        <option value="Accident">Accident</option>
+                    </select>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[11px] font-medium text-slate-500 shrink-0">Dari:</span>
+                        <input type="date" id="filterDateStart" onchange="renderTable()"
+                            class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[11px] font-medium text-slate-500 shrink-0">Sampai:</span>
+                        <input type="date" id="filterDateEnd" onchange="renderTable()"
+                            class="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
+                    </div>
+                    <button type="button" onclick="resetFilters()" class="px-3 py-2 rounded-xl text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition flex items-center justify-center gap-1">
+                        <i class="ph ph-arrow-counter-clockwise"></i> Reset Filter
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead id="tableHead"></thead>
+                    <tbody id="tableBody" class="divide-y divide-slate-200"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 5. Tanda Tangan Digital 3 Pihak (Tulis Langsung & Upload) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+            <h2 class="text-base sm:text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <i class="ph ph-pen-nib text-emerald-600 text-xl"></i>
+                Pengesahan & Tanda Tangan Digital (Tulis Langsung / Upload)
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- Petugas HSE -->
+                <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/70 space-y-3">
+                    <div class="text-center">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">1. Petugas HSE</h3>
+                        <p class="text-[11px] text-slate-400">Dibuat Oleh</p>
+                    </div>
+                    <input type="text" id="sigName_hse" placeholder="Nama Lengkap Petugas HSE" oninput="saveSignaturesMeta()"
+                        class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
+                    <input type="text" id="sigRole_hse" placeholder="Jabatan / No. ID (Opsional)" oninput="saveSignaturesMeta()"
+                        class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
+                    <div class="flex rounded-lg bg-slate-200 p-0.5 text-xs font-medium">
+                        <button type="button" id="tabDraw_hse" onclick="switchSigTab('hse', 'draw')" class="flex-1 py-1.5 rounded-md bg-white text-slate-800 shadow-sm">Tulis Langsung</button>
+                        <button type="button" id="tabUpload_hse" onclick="switchSigTab('hse', 'upload')" class="flex-1 py-1.5 rounded-md text-slate-600">Upload Gambar</button>
+                    </div>
+                    <div id="areaDraw_hse" class="relative bg-white border border-slate-300 rounded-xl overflow-hidden">
+                        <canvas id="canvas_hse" class="sig-canvas w-full h-36 block"></canvas>
+                    </div>
+                    <div id="areaUpload_hse" class="hidden bg-white border border-dashed border-slate-300 rounded-xl p-3 text-center h-36 flex flex-col items-center justify-center">
+                        <img id="imgPreview_hse" src="" alt="TTD HSE" class="hidden max-h-24 object-contain mb-1">
+                        <label class="cursor-pointer text-xs font-semibold text-emerald-600 hover:underline">
+                            <span>Pilih File PNG/JPG</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="handleSigUpload('hse', event)">
+                        </label>
+                    </div>
+                    <button type="button" onclick="clearSignature('hse')" class="w-full py-1.5 text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition">Hapus TTD</button>
+                </div>
+
+                <!-- Mandor Lapangan -->
+                <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/70 space-y-3">
+                    <div class="text-center">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">2. Mandor Lapangan</h3>
+                        <p class="text-[11px] text-slate-400">Diketahui Oleh</p>
+                    </div>
+                    <input type="text" id="sigName_mandor" placeholder="Nama Lengkap Mandor" oninput="saveSignaturesMeta()"
+                        class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
+                    <input type="text" id="sigRole_mandor" placeholder="Jabatan / No. ID (Opsional)" oninput="saveSignaturesMeta()"
+                        class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
+                    <div class="flex rounded-lg bg-slate-200 p-0.5 text-xs font-medium">
+                        <button type="button" id="tabDraw_mandor" onclick="switchSigTab('mandor', 'draw')" class="flex-1 py-1.5 rounded-md bg-white text-slate-800 shadow-sm">Tulis Langsung</button>
+                        <button type="button" id="tabUpload_mandor" onclick="switchSigTab('mandor', 'upload')" class="flex-1 py-1.5 rounded-md text-slate-600">Upload Gambar</button>
+                    </div>
+                    <div id="areaDraw_mandor" class="relative bg-white border border-slate-300 rounded-xl overflow-hidden">
+                        <canvas id="canvas_mandor" class="sig-canvas w-full h-36 block"></canvas>
+                    </div>
+                    <div id="areaUpload_mandor" class="hidden bg-white border border-dashed border-slate-300 rounded-xl p-3 text-center h-36 flex flex-col items-center justify-center">
+                        <img id="imgPreview_mandor" src="" alt="TTD Mandor" class="hidden max-h-24 object-contain mb-1">
+                        <label class="cursor-pointer text-xs font-semibold text-emerald-600 hover:underline">
+                            <span>Pilih File PNG/JPG</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="handleSigUpload('mandor', event)">
+                        </label>
+                    </div>
+                    <button type="button" onclick="clearSignature('mandor')" class="w-full py-1.5 text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition">Hapus TTD</button>
+                </div>
+
+                <!-- Manager HSE -->
+                <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/70 space-y-3">
+                    <div class="text-center">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">3. Manager HSE</h3>
+                        <p class="text-[11px] text-slate-400">Disetujui Oleh</p>
+                    </div>
+                    <input type="text" id="sigName_manager" placeholder="Nama Lengkap Manager HSE" oninput="saveSignaturesMeta()"
+                        class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
+                    <input type="text" id="sigRole_manager" placeholder="Jabatan / No. ID (Opsional)" oninput="saveSignaturesMeta()"
+                        class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
+                    <div class="flex rounded-lg bg-slate-200 p-0.5 text-xs font-medium">
+                        <button type="button" id="tabDraw_manager" onclick="switchSigTab('manager', 'draw')" class="flex-1 py-1.5 rounded-md bg-white text-slate-800 shadow-sm">Tulis Langsung</button>
+                        <button type="button" id="tabUpload_manager" onclick="switchSigTab('manager', 'upload')" class="flex-1 py-1.5 rounded-md text-slate-600">Upload Gambar</button>
+                    </div>
+                    <div id="areaDraw_manager" class="relative bg-white border border-slate-300 rounded-xl overflow-hidden">
+                        <canvas id="canvas_manager" class="sig-canvas w-full h-36 block"></canvas>
+                    </div>
+                    <div id="areaUpload_manager" class="hidden bg-white border border-dashed border-slate-300 rounded-xl p-3 text-center h-36 flex flex-col items-center justify-center">
+                        <img id="imgPreview_manager" src="" alt="TTD Manager" class="hidden max-h-24 object-contain mb-1">
+                        <label class="cursor-pointer text-xs font-semibold text-emerald-600 hover:underline">
+                            <span>Pilih File PNG/JPG</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="handleSigUpload('manager', event)">
+                        </label>
+                    </div>
+                    <button type="button" onclick="clearSignature('manager')" class="w-full py-1.5 text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition">Hapus TTD</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Kelola Kolom Tambahan -->
+    <div id="columnModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4">
+            <div class="flex justify-between items-center">
+                <h3 class="text-base font-bold text-slate-800">Kelola Kolom Tambahan</h3>
+                <button type="button" onclick="closeColumnModal()" class="text-slate-400 hover:text-slate-600 text-xl">×</button>
+            </div>
+            <div class="flex gap-2">
+                <input type="text" id="newColumnName" placeholder="Nama kolom baru (mis. Lokasi / PIC)"
+                    class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                <button type="button" onclick="addCustomColumn()" class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-sm font-semibold hover:bg-emerald-700">Tambah</button>
+            </div>
+            <div id="customColumnList" class="space-y-2 max-h-48 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- Modal Lightbox Foto -->
+    <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4" onclick="closeLightbox()">
+        <img id="lightboxImg" src="" alt="Preview Besar" class="max-w-full max-h-[85vh] rounded-xl shadow-2xl object-contain">
+    </div>
+
+    <!-- Modal Konfirmasi Hapus (Pengganti confirm) -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 text-center space-y-4">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+                <i class="ph ph-warning text-2xl"></i>
+            </div>
+            <p id="confirmText" class="text-sm font-medium text-slate-700">Apakah Anda yakin?</p>
+            <div class="flex gap-3 justify-center">
+                <button type="button" onclick="closeConfirm()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Batal</button>
+                <button type="button" id="confirmOkBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================= STATE & STORAGE KEYS =================
+        const KEYS = {
+            DATA: 'hse_records_v4',
+            COLS: 'hse_custom_cols_v4',
+            HEADER: 'hse_report_header_v4',
+            SIGS: 'hse_signatures_v4'
+        };
+
+        let hseData = [];
+        let customColumns = [];
+        let reportHeader = { name: '', subtitle: '', logos: ['', '', ''] };
+        let signatures = {
+            hse: { name: '', role: '', data: '' },
+            mandor: { name: '', role: '', data: '' },
+            manager: { name: '', role: '', data: '' }
+        };
+        let currentPhotos = [];
+        let deferredPrompt = null;
+
+        // ================= INDEXEDDB (PENYIMPANAN BESAR) =================
+        const DB_NAME = 'SBM_HSE_DB';
+        const DB_VERSION = 1;
+        const STORE_NAME = 'kv_store';
+        let idbInstance = null;
+
+        function openIndexedDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) return reject(new Error('IndexedDB tidak didukung'));
+                const req = indexedDB.open(DB_NAME, DB_VERSION);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        db.createObjectStore(STORE_NAME);
+                    }
+                };
+                req.onsuccess = (e) => resolve(e.target.result);
+                req.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        function idbGet(key) {
+            return new Promise((resolve, reject) => {
+                if (!idbInstance) return resolve(null);
+                try {
+                    const tx = idbInstance.transaction(STORE_NAME, 'readonly');
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.get(key);
+                    req.onsuccess = () => resolve(req.result !== undefined ? req.result : null);
+                    req.onerror = () => reject(req.error);
+                } catch (err) {
+                    reject(err);
+                }
+            });
+        }
+
+        function idbSet(key, val) {
+            return new Promise((resolve, reject) => {
+                if (!idbInstance) return resolve(false);
+                try {
+                    const tx = idbInstance.transaction(STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.put(val, key);
+                    req.onsuccess = () => resolve(true);
+                    req.onerror = () => reject(req.error);
+                } catch (err) {
+                    reject(err);
+                }
+            });
+        }
+
+        async function saveKey(key, val) {
+            try {
+                if (idbInstance) {
+                    await idbSet(key, val);
+                } else {
+                    localStorage.setItem(key, JSON.stringify(val));
+                }
+            } catch (err) {
+                console.error('Gagal menyimpan data:', err);
+                showToast('Gagal menyimpan data ke memori perangkat! Pastikan ruang penyimpanan cukup.', 'error');
+            }
+        }
+
+        // ================= FORMAT TANGGAL dd-mmm-yyyy =================
+        function formatDateReport(dateStr) {
+            if (!dateStr) return '-';
+            const parts = String(dateStr).split('-');
+            if (parts.length !== 3) return dateStr;
+            const year = parts[0];
+            const monthIdx = parseInt(parts[1], 10) - 1;
+            const day = parts[2].padStart(2, '0');
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            if (monthIdx < 0 || monthIdx > 11) return dateStr;
+            return `${day}-${months[monthIdx]}-${year}`;
+        }
+
+        // ================= INISIALISASI =================
+        window.onload = async function () {
+            checkLoginState();
+            document.getElementById('tanggal').valueAsDate = new Date();
+            await loadAllData();
+            initReportHeader();
+            initSignaturePads();
+            renderCustomFormFields();
+            renderTable();
+            updateStats();
+            setupPWA();
+
+            document.getElementById('hseForm').addEventListener('submit', handleFormSubmit);
+            document.getElementById('fotoInput').addEventListener('change', handlePhotoUpload);
+            document.getElementById('companyName').addEventListener('input', saveReportHeader);
+            document.getElementById('companySubtitle').addEventListener('input', saveReportHeader);
+        };
+
+        // ================= AUTENTIKASI LOGIN =================
+        function checkLoginState() {
+            const isLoggedIn = sessionStorage.getItem('hse_logged_in') === 'true';
+            document.getElementById('loginScreen').classList.toggle('hidden', isLoggedIn);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('loginUser').value.trim();
+            const pass = document.getElementById('loginPass').value;
+            const errEl = document.getElementById('loginError');
+
+            if (user === 'admin' && pass === 'admin') {
+                sessionStorage.setItem('hse_logged_in', 'true');
+                errEl.classList.add('hidden');
+                document.getElementById('loginScreen').classList.add('hidden');
+                initSignaturePads();
+                showToast('Selamat datang, admin!');
+            } else {
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        async function loadAllData() {
+            try {
+                idbInstance = await openIndexedDB();
+                // Ambil dari IndexedDB; jika belum ada, migrasi otomatis dari localStorage lama
+                let storedData = await idbGet(KEYS.DATA);
+                if (storedData === null) {
+                    const lsData = localStorage.getItem(KEYS.DATA);
+                    if (lsData) {
+                        storedData = JSON.parse(lsData);
+                        await idbSet(KEYS.DATA, storedData);
+                    }
+                }
+                hseData = Array.isArray(storedData) ? storedData : [];
+
+                let storedCols = await idbGet(KEYS.COLS);
+                if (storedCols === null) {
+                    const lsCols = localStorage.getItem(KEYS.COLS);
+                    if (lsCols) {
+                        storedCols = JSON.parse(lsCols);
+                        await idbSet(KEYS.COLS, storedCols);
+                    }
+                }
+                customColumns = Array.isArray(storedCols) ? storedCols : [];
+
+                let savedHeader = await idbGet(KEYS.HEADER);
+                if (savedHeader === null) {
+                    const lsHeader = localStorage.getItem(KEYS.HEADER);
+                    if (lsHeader) {
+                        savedHeader = JSON.parse(lsHeader);
+                        await idbSet(KEYS.HEADER, savedHeader);
+                    }
+                }
+                if (savedHeader) {
+                    reportHeader = {
+                        name: savedHeader.name || '',
+                        subtitle: savedHeader.subtitle || '',
+                        logos: Array.isArray(savedHeader.logos) ? savedHeader.logos : ['', '', '']
+                    };
+                }
+
+                let savedSigs = await idbGet(KEYS.SIGS);
+                if (savedSigs === null) {
+                    const lsSigs = localStorage.getItem(KEYS.SIGS);
+                    if (lsSigs) {
+                        savedSigs = JSON.parse(lsSigs);
+                        await idbSet(KEYS.SIGS, savedSigs);
+                    }
+                }
+                if (savedSigs) signatures = { ...signatures, ...savedSigs };
+            } catch (e) {
+                console.error('Gagal memuat IndexedDB, fallback ke localStorage:', e);
+                try {
+                    hseData = JSON.parse(localStorage.getItem(KEYS.DATA)) || [];
+                    customColumns = JSON.parse(localStorage.getItem(KEYS.COLS)) || [];
+                    const savedHeader = JSON.parse(localStorage.getItem(KEYS.HEADER));
+                    if (savedHeader) {
+                        reportHeader = {
+                            name: savedHeader.name || '',
+                            subtitle: savedHeader.subtitle || '',
+                            logos: Array.isArray(savedHeader.logos) ? savedHeader.logos : ['', '', '']
+                        };
+                    }
+                    const savedSigs = JSON.parse(localStorage.getItem(KEYS.SIGS));
+                    if (savedSigs) signatures = { ...signatures, ...savedSigs };
+                } catch (err) {
+                    console.error('Gagal memuat data lokal:', err);
+                }
+            }
+        }
+
+        function handleLogout() {
+            sessionStorage.removeItem('hse_logged_in');
+            document.getElementById('loginForm').reset();
+            document.getElementById('loginError').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+        }
+
+        function showToast(msg, type = 'success') {
+            const c = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            const bg = type === 'error' ? 'bg-rose-600' : 'bg-emerald-600';
+            el.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium pointer-events-auto transition`;
+            el.textContent = msg;
+            c.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        // ================= KOP LAPORAN & 3 LOGO =================
+        function initReportHeader() {
+            document.getElementById('companyName').value = reportHeader.name || '';
+            document.getElementById('companySubtitle').value = reportHeader.subtitle || '';
+            for (let i = 0; i < 3; i++) renderLogoSlot(i);
+        }
+
+        function renderLogoSlot(idx) {
+            const img = document.getElementById(`logoPreview${idx}`);
+            const ph = document.getElementById(`logoPlaceholder${idx}`);
+            const rm = document.getElementById(`logoRemove${idx}`);
+            if (reportHeader.logos[idx]) {
+                img.src = reportHeader.logos[idx];
+                img.classList.remove('hidden');
+                ph.classList.add('hidden');
+                rm.classList.remove('hidden');
+                rm.classList.add('flex');
+            } else {
+                img.src = '';
+                img.classList.add('hidden');
+                ph.classList.remove('hidden');
+                rm.classList.add('hidden');
+                rm.classList.remove('flex');
+            }
+        }
+
+        function saveReportHeader() {
+            reportHeader.name = document.getElementById('companyName').value.trim();
+            reportHeader.subtitle = document.getElementById('companySubtitle').value.trim();
+            saveKey(KEYS.HEADER, reportHeader);
+        }
+
+        function handleLogoUpload(idx, event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            compressImage(file, 400, 0.85, (dataUrl) => {
+                reportHeader.logos[idx] = dataUrl;
+                saveReportHeader();
+                renderLogoSlot(idx);
+                showToast(`Logo ${idx + 1} berhasil disimpan.`);
+            });
+            event.target.value = '';
+        }
+
+        function removeLogo(idx) {
+            reportHeader.logos[idx] = '';
+            saveReportHeader();
+            renderLogoSlot(idx);
+        }
+
+        function clearAllLogos() {
+            reportHeader.logos = ['', '', ''];
+            saveReportHeader();
+            for (let i = 0; i < 3; i++) renderLogoSlot(i);
+            showToast('Semua logo dihapus.');
+        }
+
+        // ================= KOMPRESI FOTO =================
+        function compressImage(file, maxWidth, quality, callback) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const canvas = document.createElement('canvas');
+                    let w = img.width, h = img.height;
+                    if (w > maxWidth) { h = Math.round(h * (maxWidth / w)); w = maxWidth; }
+                    canvas.width = w; canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    callback(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handlePhotoUpload(event) {
+            const files = Array.from(event.target.files);
+            if (!files.length) return;
+            files.forEach(file => {
+                compressImage(file, 800, 0.72, (dataUrl) => {
+                    currentPhotos.push(dataUrl);
+                    renderPhotoPreviews();
+                });
+            });
+            event.target.value = '';
+        }
+
+        function renderPhotoPreviews() {
+            const list = document.getElementById('fotoPreviewList');
+            list.innerHTML = currentPhotos.map((src, idx) => `
+                <div class="relative w-16 h-16 rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+                    <img src="${src}" class="w-full h-full object-cover cursor-pointer" onclick="openLightbox('${src}')">
+                    <button type="button" onclick="removePhoto(${idx})" class="absolute top-0.5 right-0.5 bg-rose-600 text-white rounded-full w-4 h-4 text-[10px] flex items-center justify-center">×</button>
+                </div>
+            `).join('');
+        }
+
+        function removePhoto(idx) {
+            currentPhotos.splice(idx, 1);
+            renderPhotoPreviews();
+        }
+
+        // ================= KOLOM KUSTOM DINAMIS =================
+        function openColumnModal() {
+            renderColumnList();
+            document.getElementById('columnModal').classList.remove('hidden');
+        }
+        function closeColumnModal() { document.getElementById('columnModal').classList.add('hidden'); }
+
+        function addCustomColumn() {
+            const input = document.getElementById('newColumnName');
+            const name = input.value.trim();
+            if (!name) return showToast('Nama kolom tidak boleh kosong.', 'error');
+            customColumns.push({ id: 'col_' + Date.now(), name });
+            saveKey(KEYS.COLS, customColumns);
+            input.value = '';
+            renderColumnList();
+            renderCustomFormFields();
+            renderTable();
+            showToast(`Kolom "${name}" ditambahkan.`);
+        }
+
+        function deleteCustomColumn(id) {
+            customColumns = customColumns.filter(c => c.id !== id);
+            saveKey(KEYS.COLS, customColumns);
+            renderColumnList();
+            renderCustomFormFields();
+            renderTable();
+        }
+
+        function renderColumnList() {
+            const box = document.getElementById('customColumnList');
+            if (!customColumns.length) {
+                box.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Belum ada kolom tambahan.</p>';
+                return;
+            }
+            box.innerHTML = customColumns.map(c => `
+                <div class="flex justify-between items-center bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                    <span class="font-medium text-slate-700">${escapeHtml(c.name)}</span>
+                    <button type="button" onclick="deleteCustomColumn('${c.id}')" class="text-rose-600 hover:text-rose-700"><i class="ph ph-trash text-sm"></i></button>
+                </div>
+            `).join('');
+        }
+
+        function renderCustomFormFields(values = {}) {
+            const box = document.getElementById('customFormFields');
+            box.innerHTML = customColumns.map(c => `
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">${escapeHtml(c.name)}</label>
+                    <input type="text" data-col-id="${c.id}" value="${escapeHtml(values[c.id] || '')}" placeholder="Isi ${escapeHtml(c.name)}"
+                        class="custom-field-input w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+            `).join('');
+        }
+
+        // ================= SIMPAN / EDIT / HAPUS DATA =================
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editId').value;
+            const customValues = {};
+            document.querySelectorAll('.custom-field-input').forEach(inp => {
+                customValues[inp.dataset.colId] = inp.value.trim();
+            });
+
+            const record = {
+                id: editId || ('hse_' + Date.now()),
+                tanggal: document.getElementById('tanggal').value,
+                kegiatan: document.getElementById('kegiatan').value.trim(),
+                kondisi: document.getElementById('kondisi').value,
+                keterangan: document.getElementById('keterangan').value.trim(),
+                tindakan: document.getElementById('tindakan').value.trim(),
+                status: document.getElementById('status').value,
+                photos: [...currentPhotos],
+                custom: customValues
+            };
+
+            if (editId) {
+                const idx = hseData.findIndex(r => r.id === editId);
+                if (idx !== -1) hseData[idx] = record;
+                showToast('Data berhasil diperbarui.');
+            } else {
+                // Menggunakan unshift() agar data yang disimpan terakhir berada di urutan atas
+                hseData.unshift(record);
+                showToast('Data baru berhasil disimpan.');
+            }
+
+            // Urutkan otomatis berdasarkan tanggal terbaru (descending), lalu ID/input terakhir di atas
+            hseData.sort((a, b) => {
+                if (b.tanggal !== a.tanggal) {
+                    return b.tanggal.localeCompare(a.tanggal);
+                }
+                const tsA = parseInt(String(a.id).replace('hse_', ''), 10) || 0;
+                const tsB = parseInt(String(b.id).replace('hse_', ''), 10) || 0;
+                return tsB - tsA;
+            });
+
+            try {
+                await saveKey(KEYS.DATA, hseData);
+            } catch (err) {
+                showToast('Gagal menyimpan data! Hapus beberapa foto atau backup data.', 'error');
+            }
+            resetForm();
+            renderTable();
+            updateStats();
+        }
+
+        function resetForm() {
+            document.getElementById('hseForm').reset();
+            document.getElementById('editId').value = '';
+            document.getElementById('tanggal').valueAsDate = new Date();
+            document.getElementById('formTitle').textContent = 'Input Monitoring HSE Baru';
+            document.getElementById('submitBtnText').textContent = 'Simpan Data';
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+            currentPhotos = [];
+            renderPhotoPreviews();
+            renderCustomFormFields();
+        }
+
+        function editRecord(id) {
+            const r = hseData.find(x => x.id === id);
+            if (!r) return;
+            document.getElementById('editId').value = r.id;
+            document.getElementById('tanggal').value = r.tanggal;
+            document.getElementById('kegiatan').value = r.kegiatan;
+            document.getElementById('kondisi').value = r.kondisi;
+            document.getElementById('keterangan').value = r.keterangan || '';
+            document.getElementById('tindakan').value = r.tindakan || '';
+            document.getElementById('status').value = r.status || 'Open/Active';
+            currentPhotos = Array.isArray(r.photos) ? [...r.photos] : [];
+            renderPhotoPreviews();
+            renderCustomFormFields(r.custom || {});
+            document.getElementById('formTitle').textContent = 'Edit Data Monitoring HSE';
+            document.getElementById('submitBtnText').textContent = 'Update Data';
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+            window.scrollTo({ top: 180, behavior: 'smooth' });
+        }
+
+        function confirmDelete(id) {
+            document.getElementById('confirmText').textContent = 'Hapus laporan ini secara permanen?';
+            document.getElementById('confirmModal').classList.remove('hidden');
+            document.getElementById('confirmOkBtn').onclick = () => {
+                hseData = hseData.filter(r => r.id !== id);
+                saveKey(KEYS.DATA, hseData);
+                renderTable();
+                updateStats();
+                closeConfirm();
+                showToast('Data dihapus.');
+            };
+        }
+
+        function closeConfirm() { document.getElementById('confirmModal').classList.add('hidden'); }
+        function openLightbox(src) {
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightboxModal').classList.remove('hidden');
+        }
+        function closeLightbox() { document.getElementById('lightboxModal').classList.add('hidden'); }
+
+        // ================= FILTER & TABEL =================
+        function getFilteredData() {
+            const q = document.getElementById('searchInput').value.toLowerCase().trim();
+            const k = document.getElementById('filterKondisi').value;
+            const dStart = document.getElementById('filterDateStart').value;
+            const dEnd = document.getElementById('filterDateEnd').value;
+
+            return hseData.filter(r => {
+                if (k !== 'ALL' && r.kondisi !== k) return false;
+                if (dStart && r.tanggal < dStart) return false;
+                if (dEnd && r.tanggal > dEnd) return false;
+                if (q) {
+                    const customText = Object.values(r.custom || {}).join(' ');
+                    const hay = `${r.tanggal} ${formatDateReport(r.tanggal)} ${r.kegiatan} ${r.kondisi} ${r.keterangan} ${r.tindakan} ${r.status} ${customText}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            }).sort((a, b) => {
+                // Pastikan selalu berurutan sesuai tanggal terbaru & data terakhir disimpan berada di atas
+                if (b.tanggal !== a.tanggal) {
+                    return b.tanggal.localeCompare(a.tanggal);
+                }
+                const tsA = parseInt(String(a.id).replace('hse_', ''), 10) || 0;
+                const tsB = parseInt(String(b.id).replace('hse_', ''), 10) || 0;
+                return tsB - tsA;
+            });
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterKondisi').value = 'ALL';
+            document.getElementById('filterDateStart').value = '';
+            document.getElementById('filterDateEnd').value = '';
+            renderTable();
+        }
+
+        function getKondisiBadge(k) {
+            const map = {
+                'Pencegahan': 'bg-teal-100 text-teal-800',
+                'Aman': 'bg-emerald-100 text-emerald-800',
+                'Unsafe Act': 'bg-amber-100 text-amber-800',
+                'Unsafe Condition': 'bg-orange-100 text-orange-800',
+                'Near Miss': 'bg-blue-100 text-blue-800',
+                'Accident': 'bg-rose-100 text-rose-800'
+            };
+            return map[k] || 'bg-slate-100 text-slate-700';
+        }
+
+        function getStatusBadge(s) {
+            const map = {
+                'Open/Active': 'bg-sky-100 text-sky-800',
+                'Dihentikan': 'bg-rose-100 text-rose-800',
+                'Extended': 'bg-amber-100 text-amber-800',
+                'Close': 'bg-emerald-100 text-emerald-800'
+            };
+            return map[s] || 'bg-slate-100 text-slate-700';
+        }
+
+        function renderTable() {
+            const thead = document.getElementById('tableHead');
+            const tbody = document.getElementById('tableBody');
+            const filtered = getFilteredData();
+
+            document.getElementById('totalRecords').textContent = hseData.length;
+            document.getElementById('shownRecords').textContent = filtered.length;
+
+            let headHtml = `
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                    <th class="py-3.5 px-3 text-center w-12">No</th>
+                    <th class="py-3.5 px-3 whitespace-nowrap">Tanggal</th>
+                    <th class="py-3.5 px-3 min-w-[160px]">Nama Kegiatan</th>
+                    <th class="py-3.5 px-3 whitespace-nowrap">Kondisi/Kategori Temuan</th>
+                    <th class="py-3.5 px-3 min-w-[160px]">Keterangan/Deskripsi Kondisi/Potensi Bahaya</th>
+            `;
+            customColumns.forEach(col => {
+                headHtml += `<th class="py-3.5 px-3 whitespace-nowrap">${escapeHtml(col.name)}</th>`;
+            });
+            headHtml += `
+                    <th class="py-3.5 px-3 min-w-[180px]">Tindakan/Perbaikan</th>
+                    <th class="py-3.5 px-3 whitespace-nowrap text-center">Status</th>
+                    <th class="py-3.5 px-3 text-center min-w-[160px]">Foto</th>
+                    <th class="py-3.5 px-3 text-center w-20">Aksi</th>
+                </tr>
+            `;
+            thead.innerHTML = headHtml;
+
+            if (!filtered.length) {
+                const span = 9 + customColumns.length;
+                tbody.innerHTML = `<tr><td colspan="${span}" class="py-10 text-center text-slate-400 text-sm">Belum ada data yang sesuai filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((r, i) => {
+                const customTds = customColumns.map(c => `<td class="py-3 px-3 text-xs text-slate-700">${escapeHtml((r.custom && r.custom[c.id]) || '-')}</td>`).join('');
+                const photosHtml = (r.photos && r.photos.length)
+                    ? `<div class="flex flex-wrap justify-center gap-1.5">${r.photos.map(p => `<img src="${p}" class="w-[60px] h-[60px] object-cover rounded-lg border cursor-pointer hover:scale-105 transition" onclick="openLightbox('${p}')">`).join('')}</div>`
+                    : '<span class="text-xs text-slate-400">-</span>';
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition align-top">
+                        <td class="py-3 px-3 text-center font-semibold text-slate-700 text-xs">${i + 1}</td>
+                        <td class="py-3 px-3 whitespace-nowrap text-xs text-slate-600">${escapeHtml(formatDateReport(r.tanggal))}</td>
+                        <td class="py-3 px-3 text-xs font-semibold text-slate-800">${escapeHtml(r.kegiatan)}</td>
+                        <td class="py-3 px-3 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${getKondisiBadge(r.kondisi)}">${escapeHtml(r.kondisi)}</span></td>
+                        <td class="py-3 px-3 text-xs text-slate-600 whitespace-pre-line">${escapeHtml(r.keterangan || '-')}</td>
+                        ${customTds}
+                        <td class="py-3 px-3 text-xs text-slate-700 whitespace-pre-line">${escapeHtml(r.tindakan)}</td>
+                        <td class="py-3 px-3 text-center whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${getStatusBadge(r.status)}">${escapeHtml(r.status)}</span></td>
+                        <td class="py-3 px-3">${photosHtml}</td>
+                        <td class="py-3 px-3 text-center whitespace-nowrap">
+                            <button type="button" onclick="editRecord('${r.id}')" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg" title="Edit"><i class="ph ph-pencil-simple text-base"></i></button>
+                            <button type="button" onclick="confirmDelete('${r.id}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg" title="Hapus"><i class="ph ph-trash text-base"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateStats() {
+            document.getElementById('statTotal').textContent = hseData.length;
+            document.getElementById('statPencegahan').textContent = hseData.filter(r => r.kondisi === 'Pencegahan').length;
+            document.getElementById('statAman').textContent = hseData.filter(r => r.kondisi === 'Aman').length;
+            document.getElementById('statUnsafeAct').textContent = hseData.filter(r => r.kondisi === 'Unsafe Act').length;
+            document.getElementById('statUnsafeCondition').textContent = hseData.filter(r => r.kondisi === 'Unsafe Condition').length;
+            document.getElementById('statNearMiss').textContent = hseData.filter(r => r.kondisi === 'Near Miss').length;
+            document.getElementById('statAccident').textContent = hseData.filter(r => r.kondisi === 'Accident').length;
+        }
+
+        // ================= TANDA TANGAN 3 PIHAK =================
+        function initSignaturePads() {
+            ['hse', 'mandor', 'manager'].forEach(key => {
+                document.getElementById(`sigName_${key}`).value = signatures[key].name || '';
+                document.getElementById(`sigRole_${key}`).value = signatures[key].role || '';
+                setupCanvasPad(key);
+                if (signatures[key].data) {
+                    drawDataUrlToCanvas(key, signatures[key].data);
+                    const img = document.getElementById(`imgPreview_${key}`);
+                    img.src = signatures[key].data;
+                    img.classList.remove('hidden');
+                }
+            });
+        }
+
+        function setupCanvasPad(key) {
+            const canvas = document.getElementById(`canvas_${key}`);
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth || 320;
+            canvas.height = canvas.offsetHeight || 144;
+            ctx.lineWidth = 2.2;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#0f172a';
+            let drawing = false;
+
+            const getPos = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const pt = e.touches ? e.touches[0] : e;
+                return { x: (pt.clientX - rect.left) * (canvas.width / rect.width), y: (pt.clientY - rect.top) * (canvas.height / rect.height) };
+            };
+            const start = (e) => { e.preventDefault(); drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+            const move = (e) => { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+            const end = () => {
+                if (!drawing) return;
+                drawing = false;
+                signatures[key].data = canvas.toDataURL('image/png');
+                saveSignaturesStorage();
+            };
+
+            canvas.addEventListener('mousedown', start);
+            canvas.addEventListener('mousemove', move);
+            window.addEventListener('mouseup', end);
+            canvas.addEventListener('touchstart', start, { passive: false });
+            canvas.addEventListener('touchmove', move, { passive: false });
+            canvas.addEventListener('touchend', end);
+        }
+
+        function drawDataUrlToCanvas(key, dataUrl) {
+            const canvas = document.getElementById(`canvas_${key}`);
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            img.onload = () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const ratio = Math.min(canvas.width / img.width, canvas.height / img.height);
+                const w = img.width * ratio, h = img.height * ratio;
+                ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+            };
+            img.src = dataUrl;
+        }
+
+        function switchSigTab(key, mode) {
+            const isDraw = mode === 'draw';
+            document.getElementById(`areaDraw_${key}`).classList.toggle('hidden', !isDraw);
+            document.getElementById(`areaUpload_${key}`).classList.toggle('hidden', isDraw);
+            document.getElementById(`tabDraw_${key}`).className = isDraw ? 'flex-1 py-1.5 rounded-md bg-white text-slate-800 shadow-sm' : 'flex-1 py-1.5 rounded-md text-slate-600';
+            document.getElementById(`tabUpload_${key}`).className = !isDraw ? 'flex-1 py-1.5 rounded-md bg-white text-slate-800 shadow-sm' : 'flex-1 py-1.5 rounded-md text-slate-600';
+        }
+
+        function handleSigUpload(key, event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                signatures[key].data = e.target.result;
+                saveSignaturesStorage();
+                const img = document.getElementById(`imgPreview_${key}`);
+                img.src = e.target.result;
+                img.classList.remove('hidden');
+                drawDataUrlToCanvas(key, e.target.result);
+                showToast('Tanda tangan berhasil diunggah.');
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function clearSignature(key) {
+            const canvas = document.getElementById(`canvas_${key}`);
+            canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+            const img = document.getElementById(`imgPreview_${key}`);
+            img.src = '';
+            img.classList.add('hidden');
+            signatures[key].data = '';
+            saveSignaturesStorage();
+        }
+
+        function saveSignaturesMeta() {
+            ['hse', 'mandor', 'manager'].forEach(k => {
+                signatures[k].name = document.getElementById(`sigName_${k}`).value.trim();
+                signatures[k].role = document.getElementById(`sigRole_${k}`).value.trim();
+            });
+            saveSignaturesStorage();
+        }
+
+        function saveSignaturesStorage() {
+            saveKey(KEYS.SIGS, signatures);
+        }
+
+        // ================= EXPORT EXCEL (.xlsx) =================
+        function exportToExcel() {
+            const exportData = getFilteredData();
+            if (!exportData.length) return showToast('Belum ada data yang sesuai filter untuk diekspor.', 'error');
+
+            const dStart = document.getElementById('filterDateStart').value;
+            const dEnd = document.getElementById('filterDateEnd').value;
+            const periode = (dStart || dEnd) ? `Periode: ${dStart ? formatDateReport(dStart) : 'Awal'} s/d ${dEnd ? formatDateReport(dEnd) : 'Sekarang'}` : 'Periode: Semua Tanggal';
+
+            const headers = ['No', 'Tanggal', 'Nama Kegiatan', 'Kondisi/Kategori Temuan', 'Keterangan/Deskripsi Kondisi/Potensi Bahaya', ...customColumns.map(c => c.name), 'Tindakan/Perbaikan', 'Status', 'Jumlah Foto'];
+            const aoa = [
+                [reportHeader.name || 'LAPORAN MONITORING HSE'],
+                [reportHeader.subtitle || ''],
+                [periode],
+                [],
+                headers
+            ];
+
+            exportData.forEach((r, i) => {
+                aoa.push([
+                    i + 1,
+                    formatDateReport(r.tanggal),
+                    r.kegiatan,
+                    r.kondisi,
+                    r.keterangan || '-',
+                    ...customColumns.map(c => (r.custom && r.custom[c.id]) || '-'),
+                    r.tindakan,
+                    r.status,
+                    (r.photos || []).length
+                ]);
+            });
+
+            aoa.push([], ['PENGESAHAN:'], ['Petugas HSE', '', 'Mandor Lapangan', '', 'Manager HSE']);
+            aoa.push([signatures.hse.name || '-', '', signatures.mandor.name || '-', '', signatures.manager.name || '-']);
+
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            ws['!cols'] = headers.map((h, i) => ({ wch: i === 0 ? 5 : i === 2 || i === 5 ? 28 : 16 }));
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Monitoring HSE');
+            XLSX.writeFile(wb, `Laporan_HSE_${formatDateReport(new Date().toISOString().slice(0, 10))}.xlsx`);
+            showToast('File Excel berhasil diunduh.');
+        }
+
+        // ================= EXPORT PDF (.pdf) =================
+        function exportToPDF() {
+            const exportData = getFilteredData();
+            if (!exportData.length) return showToast('Belum ada data yang sesuai filter untuk diekspor.', 'error');
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('landscape', 'mm', 'a4');
+            const pageW = doc.internal.pageSize.getWidth();
+
+            // Kop dengan hingga 3 Logo
+            let activeLogos = reportHeader.logos.filter(Boolean);
+            activeLogos.forEach((logo, idx) => {
+                const xPos = 14 + idx * 18;
+                try { doc.addImage(logo, 'JPEG', xPos, 10, 15, 15); } catch (e) {}
+            });
+
+            const textCenterX = pageW / 2;
+            doc.setFontSize(14);
+            doc.setFont('helvetica', 'bold');
+            doc.text(reportHeader.name || 'LAPORAN MONITORING HSE', textCenterX, 15, { align: 'center' });
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'normal');
+            if (reportHeader.subtitle) doc.text(reportHeader.subtitle, textCenterX, 20, { align: 'center' });
+
+            const dStart = document.getElementById('filterDateStart').value;
+            const dEnd = document.getElementById('filterDateEnd').value;
+            const periode = (dStart || dEnd) ? `Periode: ${dStart ? formatDateReport(dStart) : 'Awal'} s/d ${dEnd ? formatDateReport(dEnd) : 'Sekarang'}` : 'Periode: Semua Tanggal';
+            doc.text(periode, textCenterX, 25, { align: 'center' });
+
+            doc.setDrawColor(15, 23, 42);
+            doc.setLineWidth(0.5);
+            doc.line(14, 28, pageW - 14, 28);
+
+            const headers = ['No', 'Tanggal', 'Nama Kegiatan', 'Kondisi/Kategori Temuan', 'Keterangan/Deskripsi Kondisi/Potensi Bahaya', ...customColumns.map(c => c.name), 'Tindakan/Perbaikan', 'Status', 'Foto'];
+            const fotoColIdx = headers.length - 1;
+
+            const body = exportData.map((r, i) => [
+                i + 1,
+                formatDateReport(r.tanggal),
+                r.kegiatan,
+                r.kondisi,
+                r.keterangan || '-',
+                ...customColumns.map(c => (r.custom && r.custom[c.id]) || '-'),
+                r.tindakan,
+                r.status,
+                ''
+            ]);
+
+            doc.autoTable({
+                startY: 32,
+                head: [headers],
+                body: body,
+                theme: 'grid',
+                styles: { fontSize: 7.5, cellPadding: 2, valign: 'middle' },
+                headStyles: { fillColor: [15, 23, 42], textColor: 255, halign: 'center' },
+                columnStyles: {
+                    0: { halign: 'center', cellWidth: 8 },
+                    [fotoColIdx]: { cellWidth: 60, minCellHeight: 22 }
+                },
+                didDrawCell: function (data) {
+                    if (data.section === 'body' && data.column.index === fotoColIdx) {
+                        const rowFotos = exportData[data.row.index]?.photos || [];
+                        rowFotos.slice(0, 3).forEach((src, fIdx) => {
+                            try {
+                                doc.addImage(src, 'JPEG', data.cell.x + 2 + fIdx * 19, data.cell.y + 2, 18, 18);
+                            } catch (e) {}
+                        });
+                    }
+                }
+            });
+
+            // Blok Tanda Tangan 3 Pihak
+            let finalY = doc.lastAutoTable.finalY + 10;
+            if (finalY > 155) { doc.addPage(); finalY = 20; }
+
+            const roles = [
+                { key: 'hse', title: 'Petugas HSE', label: 'Dibuat Oleh', x: 45 },
+                { key: 'mandor', title: 'Mandor Lapangan', label: 'Diketahui Oleh', x: pageW / 2 },
+                { key: 'manager', title: 'Manager HSE', label: 'Disetujui Oleh', x: pageW - 45 }
+            ];
+
+            roles.forEach(r => {
+                doc.setFontSize(8.5);
+                doc.setFont('helvetica', 'normal');
+                doc.text(r.label, r.x, finalY, { align: 'center' });
+                doc.setFont('helvetica', 'bold');
+                doc.text(r.title, r.x, finalY + 4, { align: 'center' });
+                const sigObj = signatures[r.key];
+                if (sigObj && sigObj.data) {
+                    try { doc.addImage(sigObj.data, 'PNG', r.x - 16, finalY + 6, 32, 16); } catch (e) {}
+                }
+                doc.line(r.x - 22, finalY + 24, r.x + 22, finalY + 24);
+                doc.text(sigObj?.name || '( ........................ )', r.x, finalY + 28, { align: 'center' });
+                if (sigObj?.role) {
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(7.5);
+                    doc.text(sigObj.role, r.x, finalY + 32, { align: 'center' });
+                }
+            });
+
+            doc.save(`Laporan_HSE_${formatDateReport(new Date().toISOString().slice(0, 10))}.pdf`);
+            showToast('File PDF berhasil diunduh.');
+        }
+
+        // ================= BACKUP & RESTORE =================
+        function backupData() {
+            const payload = { hseData, customColumns, reportHeader, signatures };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Backup_HSE_${formatDateReport(new Date().toISOString().slice(0, 10))}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON berhasil diunduh.');
+        }
+
+        function restoreData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const p = JSON.parse(e.target.result);
+                    if (Array.isArray(p.hseData)) hseData = p.hseData;
+                    if (Array.isArray(p.customColumns)) customColumns = p.customColumns;
+                    if (p.reportHeader) reportHeader = p.reportHeader;
+                    if (p.signatures) signatures = p.signatures;
+                    saveKey(KEYS.DATA, hseData);
+                    saveKey(KEYS.COLS, customColumns);
+                    saveKey(KEYS.HEADER, reportHeader);
+                    saveKey(KEYS.SIGS, signatures);
+                    initReportHeader();
+                    initSignaturePads();
+                    renderCustomFormFields();
+                    renderTable();
+                    updateStats();
+                    showToast('Data berhasil dipulihkan.');
+                } catch (err) {
+                    showToast('File backup tidak valid.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // ================= PWA ANDROID OFFLINE =================
+        function setupPWA() {
+            const manifest = {
+                name: 'Monitoring HSE Offline - SBM',
+                short_name: 'HSE SBM',
+                start_url: '.',
+                display: 'standalone',
+                background_color: '#0f172a',
+                theme_color: '#0f172a',
+                icons: [{ src: '1000110535.png', sizes: '192x192', type: 'image/png' }]
+            };
+            const mLink = document.createElement('link');
+            mLink.rel = 'manifest';
+            mLink.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
+            document.head.appendChild(mLink);
+
+            if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+                const swCode = `self.addEventListener('fetch', e => e.respondWith(caches.open('hse-v4').then(c => c.match(e.request).then(r => r || fetch(e.request).then(res => { c.put(e.request, res.clone()); return res; }).catch(() => r)))));`;
+                navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: 'text/javascript' }))).catch(() => {});
+            }
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                const btn = document.getElementById('installPwaBtn');
+                btn.classList.remove('hidden');
+                btn.classList.add('flex');
+            });
+        }
+
+        function installPWA() {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+        }
+    </script>
+</body>
+</html>
